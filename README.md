@@ -34,36 +34,67 @@ Historically, answering complex technical questions required either:
 
 ## 🏗️ Architecture & Engine Design
 
+![SysLore Architecture](diagrams/syslore_architecture.png)
+
+<details>
+<summary><b>UML Diagram Code (PlantUML)</b></summary>
+
+```plantuml
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam fontName "Segoe UI", Arial, sans-serif
+skinparam fontSize 13
+skinparam roundCorner 10
+
+skinparam package {
+  BorderColor #4A5568
+  BackgroundColor #EDF2F7
+  FontColor #1A202C
+  FontStyle bold
+}
+
+skinparam component {
+  BorderColor #2B6CB0
+  BackgroundColor #EBF8FF
+  FontColor #2D3748
+}
+
+package "Client Interface" {
+  [User Query / CLI / Slack Bot] as Query
+}
+
+package "Query Processing" {
+  [Query Expansion & Intent Classifier] as Intent
+}
+
+package "Hybrid Retrieval Engine" {
+  [Dense Vector Search\n(Semantic Context)] as Vector #EBF8FF
+  [BM25 Sparse Search\n(Code Symbols & Error Codes)] as BM25 #FEEBC8
+}
+
+package "Reranking & Grounded Synthesis" {
+  [Cross-Encoder Re-Ranker] as Reranker #E9D8FD
+  [Grounded LLM Synthesizer\n(Zero-Hallucination Guardrails)] as LLM #C6F6D5
+  [Citation & Provenance Extractor] as Citations #EBF8FF
+}
+
+package "Output Layer" {
+  [Grounded Markdown Response\n(With Exact File & Line Citations)] as Output
+}
+
+Query -> Intent : Natural Language
+Intent --> Vector : Semantic Query
+Intent --> BM25 : Keyword Query
+Vector --> Reranker : Top-K Vectors
+BM25 --> Reranker : Top-K Tokens
+Reranker -> LLM : Re-Ranked Passages
+LLM -> Citations : Verified Claims
+Citations -> Output : Formatted Answer
+@enduml
 ```
-                                 [ User Query ]
-                                       │
-                                       ▼
-                       ┌───────────────────────────────┐
-                       │    Query Expansion & Intent   │
-                       └───────────────┬───────────────┘
-                                       │
-                ┌──────────────────────┴──────────────────────┐
-                ▼                                             ▼
-   ┌──────────────────────────┐                  ┌──────────────────────────┐
-   │ Dense Vector Retrieval   │                  │ BM25 Sparse Keyword Search│
-   │ (Embedding Match)        │                  │ (Code Symbol & Term Match)│
-   └────────────┬─────────────┘                  └────────────┬─────────────┘
-                └──────────────────────┬──────────────────────┘
-                                       │
-                                       ▼
-                       ┌───────────────────────────────┐
-                       │     Cross-Encoder Re-Ranker   │
-                       └───────────────┬───────────────┘
-                                       │
-                                       ▼
-                       ┌───────────────────────────────┐
-                       │  Grounded LLM Synthesizer     │
-                       │  + Citation Extractor         │
-                       └───────────────┬───────────────┘
-                                       │
-                                       ▼
-                    [ Grounded Answer + Source Links ]
-```
+
+</details>
 
 ---
 
